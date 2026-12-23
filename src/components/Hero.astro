@@ -1,0 +1,35 @@
+---
+import { getImage } from 'astro:assets';
+import grid from '../data/grid.json';
+import { alt, image } from '../lib/images';
+const states = [
+  { id: 'ground', name: 'Ground', text: 'Foundations placed under the setting-out lines. Columns will rise where the lines cross.' },
+  { id: 'frame', name: 'Frame', text: 'The structure rises floor by floor. Each column stands on its grid line.' },
+  { id: 'finish', name: 'Finish', text: 'The same building complete. The grid is still there, behind the facade.' },
+] as const;
+const first = 1;
+const set = async (name: 'hero' | 'tall', id: string, widths: number[]) => getImage({ src: image(`${name}-${id}` as 'hero-frame'), widths, width: widths.at(-1), format: 'webp', quality: 74 });
+const views = await Promise.all(states.map(async (s) => ({ ...s, wide: await set('hero', s.id, [960, 1280, 1600, 2200]), tall: await set('tall', s.id, [480, 720, 1000]) })));
+const lines = (['wide', 'tall'] as const).map((k) => { const g = grid[k], u = g.w / (k === 'wide' ? 100 : 66); return { k, g, u, top: k === 'wide' ? 12.6 : 9.4, px: (v: number) => (v / 100) * g.w, py: (v: number) => (v / 100) * g.h }; });
+---
+<section class="hero" aria-labelledby="hero-h">
+  <div class="views">
+    {views.map((v, i) => <picture class:list={{ on: i === first }} hidden={i !== first}>
+      <source media="(max-width: 760px)" srcset={v.tall.srcSet.attribute} sizes="100vw" width="1000" height="1400" />
+      <img src={v.wide.src} srcset={v.wide.srcSet.attribute} sizes="(min-aspect-ratio: 16/9) 100vw, 178vh" width="2200" height="1240" alt={i === first ? alt('hero-frame') : ''} loading={i === first ? 'eager' : 'lazy'} fetchpriority={i === first ? 'high' : 'auto'} decoding="async" />
+    </picture>)}
+  </div>
+  {lines.map(({ k, g, u, top, px, py }) => <svg class:list={['lines', k]} viewBox={`0 0 ${g.w} ${g.h}`} preserveAspectRatio={k === 'wide' ? 'xMaxYMid slice' : 'xMidYMin slice'} aria-hidden="true">
+    {g.cols.map((c, i) => <g style={`--i:${i}`}><line x1={px(c.x)} x2={px(c.x)} y1={py(top) + u} y2={py(c.base)} /><circle cx={px(c.x)} cy={py(top)} r={u} /><text x={px(c.x)} y={py(top) + 1} font-size={u * 1.05}>{c.id}</text></g>)}
+    {k === 'wide' && g.levels.map((l, i) => <g style={`--i:${i + 6}`}><line class="lv" x1={px(l.b[0])} x2={px(l.b[0]) + 22} y1={py(l.b[1])} y2={py(l.b[1])} /><text class="lt" x={px(l.b[0]) + 28} y={py(l.b[1])} font-size="19">{l.id}</text></g>)}
+  </svg>)}
+  <div class="wrap">
+    <h1 id="hero-h">We build what moves the future forward.</h1>
+    <p class="lede">Engineering knowledge, practical planning and disciplined construction — bringing ambitious projects to life.</p>
+    <div class="btns"><a class="btn go" href="/contact/">Discuss Your Project</a><a class="btn line" href="/projects/">Explore Our Projects</a></div>
+    <div class="hero-foot">
+      <p><span data-view-text aria-live="polite">{states[first].text}</span> <span class="soft-l">A model, not a built project.</span></p>
+      <div class="switch" role="group" aria-label="Show the building at">{states.map((s, i) => <button type="button" aria-pressed={i === first ? 'true' : 'false'} data-text={s.text}><b>{`0${i + 1}`}</b>{s.name}</button>)}</div>
+    </div>
+  </div>
+</section>

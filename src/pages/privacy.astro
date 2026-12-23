@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+const crumbs: [string, string][] = [['Privacy Policy', '/privacy/']];
+---
+<Base title="Privacy Policy" description="How the Compass Construction showcase website treats your information: no tracking, no cookies, and form answers that stay in your browser." crumbs={crumbs}>
+  <PageHead title="Privacy Policy" crumbs={crumbs} />
+  <div class="wrap"><div class="prose">
+    <p class="lede">This website is a showcase by Compass Digital. It does not collect personal information.</p>
+    <h2>Forms</h2><p>The enquiry and quotation forms work inside your browser. Your answers are not sent to us or to anyone else, and they are gone when you leave the page. Files you choose are never uploaded. Only their names and sizes are read, to check them.</p>
+    <h2>Cookies and tracking</h2><p>The site sets no cookies and uses no analytics or advertising tools. Fonts and images come from this website.</p>
+    <h2>Hosting</h2><p>The site is hosted by Vercel, which may keep technical records such as IP addresses to run and protect its service.</p>
+    <h2>If this becomes a live business website</h2><p>This page must be reviewed before the forms are connected to email or a database. It should then name the responsible company, explain why information is collected and how long it is kept, and say how to ask for it to be corrected or deleted.</p>
+  </div></div>
+</Base>

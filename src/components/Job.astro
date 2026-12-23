@@ -1,0 +1,12 @@
+---
+import type { Project } from '../data/projects';
+import type { ImageName } from '../data/images';
+import Pic from './Pic.astro';
+interface Props { p: Project; image?: ImageName; sizes?: string; focus?: string }
+const { p, image = p.main, sizes = '(max-width: 760px) 100vw, 55vw', focus } = Astro.props;
+---
+<a class="job" href={`/projects/${p.slug}/`}>
+  <Pic name={image} sizes={sizes} focus={focus} class="wipe" />
+  <h3>{p.name}</h3><p>{p.line}</p>
+  <p class="meta"><b>{p.category}</b><span>{p.concept ? 'Illustrative concept' : p.location}</span></p>
+</a>

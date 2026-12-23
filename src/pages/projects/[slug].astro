@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Pic from '../../components/Pic.astro';
+import Job from '../../components/Job.astro';
+import PlanGrid from '../../components/PlanGrid.astro';
+import Closing from '../../components/Closing.astro';
+import { projects, statusText, type Project } from '../../data/projects';
+import { services } from '../../data/services';
+import { alt, image, widthsFor } from '../../lib/images';
+export const getStaticPaths = () => projects.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+const { p } = Astro.props as { p: Project };
+const crumbs: [string, string][] = [['Projects', '/projects/'], [p.name, `/projects/${p.slug}/`]];
+const i = projects.indexOf(p), related = [...projects.filter((x) => x !== p && x.category === p.category), ...projects.slice(i + 1), ...projects.slice(0, i)].filter((x, k, a) => a.indexOf(x) === k).slice(0, 2);
+const shots = [p.main, p.frame, p.detail], svc = services.find((s) => s.projects.includes(p.slug))!;
+const sheet: [string, string][] = [['Category', p.category], ['Structure', p.structure], ['Location', p.location ?? 'None. This is a concept'], ['Client', p.client ?? 'None. This is a concept'], [p.concept ? 'Status' : 'Completed', p.concept ? 'Not built' : p.year!]];
+---
+<Base title={p.name} description={`${p.line} ${p.concept ? 'An illustrative construction concept.' : ''}`.trim()} crumbs={crumbs} share={p.main}>
+  <section class="phero"><Pic name={p.main} sizes="100vw" eager />
+    <div class="wrap" style="padding-top:20px"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/projects/">Projects</a></li><li><span aria-current="page">{p.name}</span></li></ol></nav></div>
+    <div class="wrap">{p.concept && <span class="concept">{statusText}</span>}<h1>{p.name}</h1><p class="lede">{p.line}</p></div>
+  </section>
+  <div class="dark"><div class="wrap"><dl class="sheet" style="border:0">{sheet.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div></div>
+  <section class="sec"><div class="wrap grid two"><div class="a"><h2>The idea</h2></div><div class="b"><p class="lede">{p.description}</p><h3>{p.concept ? 'The brief we set' : 'Client brief'}</h3><p>{p.brief}</p></div></div></section>
+  <section class="sec stone"><div class="wrap grid frame-row"><Pic name={p.frame} sizes="(max-width: 960px) 100vw, 58vw" />
+    <div class="txt"><h2>Materials and structure</h2><ul class="pairs one">{p.materials.map(([k, v]) => <li><h3>{k}</h3><p class="soft">{v}</p></li>)}</ul></div></div></section>
+  <section class="sec"><div class="wrap grid two"><div class="a"><h2>Engineering considerations</h2><p class="note" style="margin-top:20px">General points for discussion. Design values and approvals belong to a project’s own engineers.</p></div><ul class="b pairs one">{p.considerations.map(([k, v]) => <li><h3>{k}</h3><p class="soft">{v}</p></li>)}</ul></div></section>
+  {p.plan && <section class="sec steel"><div class="wrap grid two"><div class="a"><h2>Column grid</h2><p style="margin-top:20px">{p.plan.note} Diagram only, not for construction.</p></div><div class="b"><PlanGrid x={p.plan.x} z={p.plan.z} name={p.name} /></div></div></section>}
+  <section class="sec"><div class="wrap"><div class="grid two" style="margin-bottom:clamp(44px,5vw,76px)"><div class="a"><h2>How it would be built</h2></div></div><ol class="seq">{p.method.map(([k, v]) => <li><h3>{k}</h3><p>{v}</p></li>)}</ol></div></section>
+  <section class="sec stone" aria-labelledby="gal"><div class="wrap"><h2 id="gal" style="margin-bottom:28px">Gallery</h2>
+    <ul class="shots" tabindex="0" aria-label="Project images">{shots.map((n) => <li><button type="button" data-shot aria-label={`Enlarge: ${alt(n)}`}><Pic name={n} alt="" sizes="(max-width: 760px) 100vw, 70vw" max={1600} /></button></li>)}</ul><p class="note">Models made for this website. Select one to enlarge it.</p></div>
+    <dialog class="box" aria-label={`${p.name} gallery`}><div class="bar"><p role="status" data-at></p><button type="button" data-prev>Previous</button><button type="button" data-next>Next</button><button type="button" data-shut>Close</button></div>
+      <ul class="reel">{shots.map((n) => { const src = image(n); return <li><Image src={src} alt={alt(n)} widths={widthsFor(src)} width={1600} sizes="100vw" loading="lazy" class={src.format === 'webp' ? 'cut' : ''} /><p>{alt(n)}</p></li>; })}</ul></dialog>
+  </section>
+  <section class="sec"><div class="wrap grid two"><div class="a"><h2>Scope and status</h2></div><div class="b"><ul class="ticks">{p.scope.map((x) => <li>{x}</li>)}</ul><p><b>Status.</b> {p.concept ? `${statusText}. It has no site, client, cost or completion date.` : `Completed in ${p.year}.`}</p><p><a class="btn go" href={`/quotation/?service=${svc.slug}`}>Discuss a similar project</a></p><p>See <a href={`/services/${svc.slug}/`}>{svc.name.toLowerCase()}</a>.</p></div></div></section>
+  <section class="sec dark"><div class="wrap"><h2>Related concepts</h2><div class="grid all">{related.map((x) => <div class="half"><Job p={x} sizes="(max-width: 760px) 100vw, 50vw" /></div>)}</div></div></section>
+  <Closing />
+</Base>

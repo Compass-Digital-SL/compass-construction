@@ -1,0 +1,25 @@
+---
+import { site } from '../data/site';
+import { services } from '../data/services';
+import { projects } from '../data/projects';
+import Mark from './Mark.astro';
+const contact = [['Email', site.email], ['Phone', site.phone], ['Office', site.address]];
+---
+<footer class="foot">
+  <div class="wrap">
+    <div class="grid">
+      <div class="about">
+        <a class="brand" href="/" aria-label={`${site.name}, home`}><Mark /><span>Compass<small>Construction</small></span></a>
+        <p>A construction and engineering company concept for Sri Lanka. Homes, commercial and industrial buildings, civil works and renovation.</p>
+      </div>
+      <nav class="col" aria-labelledby="f1"><h2 id="f1">Services</h2><ul>{services.map((s) => <li><a href={`/services/${s.slug}/`}>{s.short}</a></li>)}</ul></nav>
+      <nav class="col" aria-labelledby="f2"><h2 id="f2">Project concepts</h2><ul>{projects.map((p) => <li><a href={`/projects/${p.slug}/`}>{p.name}</a></li>)}</ul></nav>
+      <nav class="col" aria-labelledby="f3"><h2 id="f3">Company</h2><ul><li><a href="/about/">About Us</a></li><li><a href="/approach/">Our Approach</a></li><li><a href="/approach/#quality">Quality and safety</a></li><li><a href="/contact/">Contact</a></li><li><a href="/quotation/">Request a Quotation</a></li></ul></nav>
+      <div class="col"><h2>Contact</h2><dl>{contact.map(([k, v]) => <><dt>{k}</dt><dd>{v ?? 'To be added'}</dd></>)}<dt>Social media</dt><dd>{site.social.some((s) => s.url) ? site.social.filter((s) => s.url).map((s) => <a href={s.url}>{s.name}</a>) : 'To be added'}</dd></dl></div>
+    </div>
+    <div class="legal">
+      <p>© {new Date().getFullYear()} {site.name}. A portfolio showcase by Compass Digital. Projects shown are illustrative concepts.</p>
+      <nav aria-label="Legal"><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms and Conditions</a></nav>
+    </div>
+  </div>
+</footer>

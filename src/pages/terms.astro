@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+const crumbs: [string, string][] = [['Terms and Conditions', '/terms/']];
+---
+<Base title="Terms and Conditions" description="Terms for using the Compass Construction showcase website, including the status of its project concepts, drawings and forms." crumbs={crumbs}>
+  <PageHead title="Terms and Conditions" crumbs={crumbs} />
+  <div class="wrap"><div class="prose">
+    <p class="lede">Compass Construction is a concept used by Compass Digital to demonstrate website design. Nothing here is an offer to carry out construction work.</p>
+    <h2>Projects and images</h2><p>All projects on this site are illustrative concepts. The models and drawings were made for the website. Photographs are stock images and do not show our sites, staff or clients.</p>
+    <h2>Technical information</h2><p>Descriptions of materials and methods are general. Do not use them, or the diagrams, for design or construction. Consult a qualified engineer about any real project.</p>
+    <h2>Enquiries and quotations</h2><p>The forms prepare a summary for you to keep. They do not send a request, create a contract or produce a price.</p>
+    <h2>Before live use</h2><p>These terms are a draft and need legal review before the website is used by a trading company.</p>
+  </div></div>
+</Base>

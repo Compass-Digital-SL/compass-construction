@@ -1,0 +1,12 @@
+---
+import { engineering } from '../data/approach';
+import Section from './Section.astro';
+interface Props { no?: string }
+const { no } = Astro.props;
+---
+<section class="sec steel" id="engineering" aria-labelledby="eng-h"><div class="wrap grid">
+  <div class="svc-head"><div><p class="tag">{no && <b>{no}</b>}Engineering and technical capabilities</p><h2 id="eng-h">What the finished building will not show you.</h2></div><p>One section through our example building, with six areas of technical work marked where they happen.</p></div>
+  <div class="draw"><div class="scroll" tabindex="0" role="region" aria-label="Section drawing"><Section /></div></div>
+  <ol class="eng-list">{engineering.map(([k, v], i) => <li><b>{i + 1}</b><h3>{k}</h3><p>{v}</p></li>)}</ol>
+  <p style="grid-column:1/-1;margin-top:26px">We build to the drawings of the project’s appointed architects and engineers. Structural design, professional approvals and statutory sign-off stay with them.</p>
+</div></section>

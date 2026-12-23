@@ -1,0 +1,14 @@
+---
+import { quality } from '../data/approach';
+import Pic from './Pic.astro';
+interface Props { no?: string }
+const { no } = Astro.props;
+---
+<section class="sec" id="quality" aria-labelledby="qs-h"><div class="wrap grid qs">
+  <div class="left"><p class="tag">{no && <b>{no}</b>}Quality and safety</p><h2 id="qs-h">Checked before it is covered.</h2><Pic name="level" sizes="(max-width: 860px) 100vw, 40vw" class="wipe" /></div>
+  <div class="right">
+    <p class="lede" style="margin-bottom:32px">Most construction faults are buried by the next trade. Our approach is to stop at the right moments, look properly, and write down what we saw.</p>
+    <dl class="checks">{quality.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    <p class="note">These are working principles. No certifications, registrations or safety records are shown, because none have been supplied for this website.</p>
+  </div>
+</div></section>

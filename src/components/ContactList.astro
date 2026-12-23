@@ -1,0 +1,5 @@
+---
+import { site } from '../data/site';
+const rows: [string, string | null, string | null][] = [['Email', site.email, site.email && `mailto:${site.email}`], ['Phone', site.phone, site.phone && `tel:${site.phone.replace(/[^\d+]/g, '')}`], ['WhatsApp', site.whatsapp && 'Send a message', site.whatsapp && `https://wa.me/${site.whatsapp}`], ['Office', site.address, null]];
+---
+<dl class="contact-list">{rows.map(([k, v, href]) => <div><dt>{k}</dt><dd>{href ? <a href={href}>{v}</a> : v ?? 'To be added'}</dd></div>)}</dl>

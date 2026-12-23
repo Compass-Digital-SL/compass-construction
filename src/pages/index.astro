@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Pic from '../components/Pic.astro';
+import Job from '../components/Job.astro';
+import Method from '../components/Method.astro';
+import Engineering from '../components/Engineering.astro';
+import Quality from '../components/Quality.astro';
+import Delivery from '../components/Delivery.astro';
+import Values from '../components/Values.astro';
+import People from '../components/People.astro';
+import Faq from '../components/Faq.astro';
+import Closing from '../components/Closing.astro';
+import { services } from '../data/services';
+import { project } from '../data/projects';
+import { materials } from '../data/approach';
+import { site } from '../data/site';
+const lead = project('five-bay-offices'), rest = ['long-span-warehouse', 'stepped-apartments', 'shophouse-renewal', 'hillside-access-road'].map(project);
+---
+<Base title="Compass Construction | Construction and engineering in Sri Lanka" description={site.description} share="hero-frame">
+  <Hero />
+
+  <section class="sec" aria-labelledby="intro-h"><div class="wrap grid intro">
+    <h2 id="intro-h"><span class="tag" style="text-transform:none;letter-spacing:0"><b>01</b>Company</span>Engineering the details. Building the big picture.</h2>
+    <Pic name="site-frame" sizes="(max-width: 860px) 100vw, 40vw" class="wipe" />
+    <div class="txt">
+      <p class="lede">Compass Construction is a construction and engineering company concept for the Sri Lankan market. It takes on buildings and civil works as one connected job, where the ground, the structure and the finish are planned by people who talk to each other.</p>
+      <dl class="facts">
+        <div><dt>What we do</dt><dd>Residential, commercial and industrial buildings, civil works, renovation and construction project management.</dd></div>
+        <div><dt>Who we work for</dt><dd>Property owners, developers and organisations that need a building to do a job.</dd></div>
+        <div><dt>How we deliver</dt><dd>Six stages, from understanding the site to handing over the records.</dd></div>
+        <div><dt>What we value</dt><dd>Careful planning, plain updates and work that can be inspected.</dd></div>
+      </dl>
+      <a class="more" href="/about/"><span>About the company</span></a>
+    </div>
+  </div></section>
+
+  <section class="sec stone" id="services" aria-labelledby="svc-h"><div class="wrap grid svc">
+    <div class="svc-head"><div><p class="tag"><b>02</b>Services and capabilities</p><h2 id="svc-h">Six kinds of work. One standard of care.</h2></div><p>From a family house to the road that leads to it. Choose a service to see what it covers, and what it leaves to others.</p></div>
+    <ul class="svc-list">{services.map((s, i) => <li class:list={{ on: i === 0 }}><a href={`/services/${s.slug}/`}><b>{`0${i + 1}`}</b><h3>{s.name}</h3><p>{s.line}</p></a><Pic name={s.photo} alt="" sizes="(max-width: 860px) 100vw, 32vw" /></li>)}</ul>
+    <p class="note ask">The service list is proposed and will be confirmed by the business. <a href="/services/#ask">See what to ask about first</a>.</p>
+  </div></section>
+
+  <section class="sec dark" id="projects" aria-labelledby="work-h"><div class="wrap">
+    <div class="grid"><div class="work-head"><div><p class="tag"><b>03</b>Featured projects</p><h2 id="work-h">Built projects. Real progress.</h2></div><p class="lede">This page is ready for completed work. Until projects can be shown with permission, these are illustrative concepts, modelled to explain how we think about structure and sequence. None has been built.</p></div></div>
+    <a class="show" href={`/projects/${lead.slug}/`}><Pic name={lead.main} sizes="100vw" class="wipe" />
+      <div class="spec"><h3>{lead.name}</h3><dl><div><dt>Category</dt><dd>{lead.category}</dd></div><div><dt>Structure</dt><dd>{lead.structure}</dd></div><div><dt>Status</dt><dd>Illustrative concept</dd></div></dl><p class="soft">{lead.line}</p></div>
+    </a>
+    <div class="grid jobs">
+      <Job p={rest[0]} /><Job p={rest[1]} image="flats-detail" sizes="(max-width: 760px) 100vw, 34vw" /><Job p={rest[2]} sizes="(max-width: 760px) 100vw, 60vh" focus="42% 50%" /><Job p={rest[3]} />
+    </div>
+    <p style="margin-top:clamp(40px,5vw,80px)"><a class="btn line go" href="/projects/">See all six concepts</a></p>
+  </div></section>
+
+  <Method no="04" title="Watch one building go through six stages." />
+  <Engineering no="05" />
+  <Quality no="06" />
+
+  <section id="materials" aria-labelledby="mat-h"><div class="wrap grid" style="padding-bottom:clamp(32px,4vw,64px)"><div class="svc-head" style="margin:0"><div><p class="tag"><b>07</b>Materials and construction systems</p><h2 id="mat-h">Know the material, then trust it.</h2></div><p>Every material has a way it likes to be handled. We work with these systems. We do not manufacture or sell them.</p></div></div>
+    <ul class="wall">{materials.map((m) => <li><Pic name={m.image} sizes="(max-width: 620px) 100vw, (max-width: 960px) 50vw, 34vw" max={1280} /><h3>{m.name}</h3><p>{m.text}</p></li>)}</ul>
+  </section>
+
+  <Delivery no="08" />
+  <Values no="09" />
+  <People no="10" />
+  <div class="wrap"><hr style="border:0;border-top:1px solid var(--rule)" /></div>
+  <Faq no="11" />
+  <Closing />
+</Base>

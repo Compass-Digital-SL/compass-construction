@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ContactList from '../components/ContactList.astro';
+import Field from '../components/Field.astro';
+import Conditional from '../components/Conditional.astro';
+import FormDone from '../components/FormDone.astro';
+import { budgets, needs, projectStatus, projectTypes, propertyTypes } from '../data/form';
+const crumbs: [string, string][] = [['Contact', '/contact/']];
+---
+<Base title="Contact and project enquiry" description="Tell Compass Construction about a project in Sri Lanka: type, location, size, status and what you need. Prepare an enquiry you can keep." crumbs={crumbs} share="hero-finish">
+  <PageHead title="Tell us what you want to build" lede="A few clear facts make the first conversation far more useful. Rough answers are fine." crumbs={crumbs} />
+  <section class="sec" id="enquiry"><div class="wrap grid">
+    <div class="form-side"><h2 style="font-size:clamp(1.75rem,3vw,3rem)">Contact details</h2><div style="margin:24px 0 36px"><ContactList /></div><p>Already have drawings? The <a href="/quotation/">quotation request</a> asks for more detail about scope and documents.</p></div>
+    <div class="form-main">
+      <div data-ask>
+        <div class="demo"><b>This form is a demonstration.</b>It checks your answers and gives you a summary to keep. Nothing is sent or stored.</div>
+        <noscript><p class="demo">This form needs JavaScript to check your answers and prepare the summary.</p></noscript>
+        <p class="note" role="status" data-live></p>
+        <form data-form="Project enquiry" novalidate>
+          <fieldset><legend>About you</legend><div class="fgrid">
+            <Field name="name" label="Full name" required auto="name" /><Field name="company" label="Company name" auto="organization" />
+            <Field name="email" label="Email" kind="email" required auto="email" /><Field name="phone" label="Phone number" kind="tel" required auto="tel" hint="Include the country code if you are abroad." />
+          </div></fieldset>
+          <fieldset><legend>About the project</legend><div class="fgrid">
+            <Field name="type" label="Project type" kind="select" required options={projectTypes} /><Field name="location" label="Project location" required hint="Town or district is enough." />
+            <Conditional />
+            <Field name="property" label="Property type" kind="select" options={propertyTypes} /><Field name="status" label="Project status" kind="select" required options={projectStatus} />
+            <Field name="size" label="Approximate land or building size" hint="For example 15 perches, or 2,400 square feet." full />
+            <Field name="needs" label="Required services" kind="checks" options={needs} required full hint="Choose all that apply." />
+          </div></fieldset>
+          <fieldset><legend>Budget and timing</legend><div class="fgrid">
+            <Field name="budget" label="Estimated budget in LKR" kind="select" options={budgets} hint="A range helps us suggest a realistic scope." /><Field name="start" label="Desired start date" kind="date" hint="Leave blank if it is open." />
+            <Field name="about" label="Project description" kind="textarea" required full min={20} hint="What are you building, and what is it for?" />
+            <Field name="extra" label="Additional requirements" kind="textarea" full hint="Access limits, neighbours, deadlines or anything unusual." />
+          </div></fieldset>
+          <div class="actions"><button class="btn" type="submit" data-send disabled>Prepare my enquiry</button></div>
+        </form>
+      </div>
+      <FormDone />
+    </div>
+  </div></section>
+  <script>import '../scripts/form';</script>
+</Base>

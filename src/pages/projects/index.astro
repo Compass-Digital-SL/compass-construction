@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Job from '../../components/Job.astro';
+import Closing from '../../components/Closing.astro';
+import { categories, projects } from '../../data/projects';
+const crumbs: [string, string][] = [['Projects', '/projects/']];
+---
+<Base title="Project concepts" description="Six illustrative construction concepts across homes, offices, industry, infrastructure and renovation, each shown as a model with its structure exposed." crumbs={crumbs} share="flats-main">
+  <PageHead title="Projects, taken apart" lede="Six illustrative concepts, each modelled twice: once complete, once as bare structure. None has been built. Real projects will replace them when they can be shown with permission." crumbs={crumbs} />
+  <section class="sec" aria-labelledby="list"><div class="wrap"><h2 class="sr" id="list">Project list</h2>
+    <div class="grid"><div class="filter" role="group" aria-label="Filter by category"><button type="button" data-cat="all" aria-pressed="true">All Projects</button>{categories.map((c) => <button type="button" data-cat={c} aria-pressed="false">{c}</button>)}</div></div>
+    <p class="note" role="status" data-count>Showing {projects.length} of {projects.length} concepts</p>
+    <ul class="grid all">{projects.map((p, i) => <li data-cat={p.category} class:list={{ wide: i === 0 || i === projects.length - 1 }}><Job p={p} sizes="(max-width: 760px) 100vw, 100vw" /></li>)}</ul>
+  </div></section>
+  <Closing />
+</Base>

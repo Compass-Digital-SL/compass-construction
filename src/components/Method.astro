@@ -1,0 +1,23 @@
+---
+import { stages } from '../data/approach';
+import { images } from '../data/images';
+import { image, widthsFor } from '../lib/images';
+import { Image } from 'astro:assets';
+import Pic from './Pic.astro';
+interface Props { no?: string; title: string; h1?: boolean }
+const { no, title } = Astro.props;
+---
+<section class="sec" id="method" aria-labelledby="method-h"><div class="wrap grid">
+  <div class="method-head"><p class="tag">{no && <b>{no}</b>}Construction methodology</p><h2 id="method-h">{title}</h2></div>
+  <div class="stage" aria-hidden="true">
+    <div>{stages.map((s, i) => { const src = image(s.image); return <Image src={src} alt="" widths={widthsFor(src)} width={1280} sizes="(max-width: 860px) 1px, 58vw" quality={80} loading="lazy" class:list={{ on: i === 0 }} />; })}</div>
+    <div class="ruler">{stages.map((s, i) => <span class:list={{ on: i === 0 }}>{s.name}</span>)}</div>
+  </div>
+  <ol class="steps">{stages.map((s, i) => <li>
+    <Pic name={s.image} alt={images[s.image][1]} sizes="(max-width: 860px) 100vw, 1px" max={1280} />
+    <h3><b>{String(i + 1).padStart(2, '0')}</b>{s.name}</h3>
+    <p class="lede">{s.line}</p>
+    <ul>{s.does.map((d) => <li>{d}</li>)}</ul>
+    <p class="you">Your part: <span style="font-weight:400">{s.you}</span></p>
+  </li>)}</ol>
+</div></section>

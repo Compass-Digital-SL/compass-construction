@@ -1,0 +1,12 @@
+---
+interface Props { x: number[]; z: number[]; name: string }
+const { x, z, name } = Astro.props;
+const w = x.at(-1)!, h = z.at(-1)!, k = 620 / Math.max(w, h * 1.5), W = w * k + 110, H = h * k + 110, X = (v: number) => 70 + v * k, Z = (v: number) => H - 30 - v * k;
+---
+<svg class="dw" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Column grid of ${name}: ${x.length} lines by ${z.length}`}>
+  <g class="grid-l">{x.map((v) => <path d={`M${X(v)} 42V${H - 8}`} />)}{z.map((v) => <path d={`M42 ${Z(v)}H${W - 8}`} />)}</g>
+  <path d={`M${X(0) - 10} ${Z(0) + 10}H${X(w) + 10}V${Z(h) - 10}H${X(0) - 10}Z`} stroke-width="2.4" />
+  {x.flatMap((a) => z.map((b) => <path class="fill" d={`M${X(a) - 5} ${Z(b) - 5}h10v10h-10z`} />))}
+  {x.map((v, i) => <><circle cx={X(v)} cy="26" r="15" /><text x={X(v)} y="27">{String.fromCharCode(65 + i)}</text></>)}
+  {z.map((v, i) => <><circle cx="26" cy={Z(v)} r="15" /><text x="26" y={Z(v) + 1}>{i + 1}</text></>)}
+</svg>

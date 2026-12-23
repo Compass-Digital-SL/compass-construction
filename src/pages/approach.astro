@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Method from '../components/Method.astro';
+import Quality from '../components/Quality.astro';
+import Delivery from '../components/Delivery.astro';
+import Engineering from '../components/Engineering.astro';
+import Closing from '../components/Closing.astro';
+const crumbs: [string, string][] = [['Our Approach', '/approach/']];
+---
+<Base title="Our approach to construction" description="Six stages from understanding a site to handing over the building, with the quality checks, safety principles and coordination behind them." crumbs={crumbs} share="stage-4">
+  <PageHead title="First the thinking, then the concrete" lede="Concrete is hard to change. So we do as much of the work as possible while it can still be moved with a pencil." crumbs={crumbs} />
+  <Method title="Six stages, one site" />
+  <Delivery />
+  <Quality />
+  <Engineering />
+  <Closing />
+</Base>

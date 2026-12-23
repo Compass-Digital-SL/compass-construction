@@ -1,0 +1,9 @@
+---
+import { values } from '../data/approach';
+interface Props { no?: string }
+const { no } = Astro.props;
+---
+<section class="sec dark" id="why" aria-labelledby="why-h"><div class="wrap grid vals">
+  <h2 id="why-h"><span class="tag" style="text-transform:none;letter-spacing:0">{no && <b>{no}</b>}Why Compass Construction</span>How we would like to be judged.</h2>
+  <ul>{values.map(([k, v]) => <li class="rise"><h3>{k}</h3><p class="soft">{v}</p></li>)}</ul>
+</div></section>

@@ -1,0 +1,21 @@
+---
+interface Props { name: string; label: string; kind?: 'text' | 'email' | 'tel' | 'number' | 'date' | 'select' | 'textarea' | 'checks' | 'file'; hint?: string; required?: boolean; options?: (string | [string, string])[]; when?: string; full?: boolean; auto?: string; min?: number }
+const { name, label, kind = 'text', hint, required, options = [], when, full, auto, min } = Astro.props;
+const opts = options.map((o): [string, string] => (typeof o === 'string' ? [o, o] : o)), by = `${hint ? `${name}-h ` : ''}${name}-e`;
+const shared = { id: name, name, required, 'aria-describedby': by, autocomplete: auto };
+---
+<div class:list={['field', { full }]} data-kind={kind} data-label={label} data-when={when} data-required={required && kind === 'checks' ? 'yes' : undefined} data-min={min} hidden={!!when}>
+  {kind === 'checks' ? (
+    <fieldset aria-describedby={by}><legend>{label}{!required && <em> (optional)</em>}</legend>{hint && <p class="hint" id={`${name}-h`}>{hint}</p>}<div class="opts">{opts.map(([v, t]) => <label class="opt"><input type="checkbox" name={name} value={v} />{t}</label>)}</div></fieldset>
+  ) : (
+    <>
+    <label for={name}>{label}{!required && <em> (optional)</em>}</label>
+    {hint && <p class="hint" id={`${name}-h`}>{hint}</p>}
+    {kind === 'select' ? <select {...shared}><option value="">Choose</option>{opts.map(([v, t]) => <option value={v}>{t}</option>)}</select>
+      : kind === 'textarea' ? <textarea {...shared} rows="5" maxlength="3000" />
+      : kind === 'file' ? <><input type="file" id={name} multiple accept=".pdf,.dwg,.dxf,.jpg,.jpeg,.png" aria-describedby={by} /><ul class="files" aria-label="Files listed" /></>
+      : <input {...shared} type={kind} maxlength={kind === 'text' ? 160 : undefined} inputmode={kind === 'number' ? 'decimal' : undefined} min={kind === 'number' ? 0 : undefined} step={kind === 'number' ? 'any' : undefined} />}
+    </>
+  )}
+  <p class="err" id={`${name}-e`} hidden role="alert" />
+</div>

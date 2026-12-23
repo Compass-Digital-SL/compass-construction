@@ -1,0 +1,11 @@
+---
+import { team, testimonials } from '../data/people';
+interface Props { no?: string }
+const { no } = Astro.props;
+---
+<section class="sec" id="people" aria-labelledby="ppl-h"><div class="wrap grid ppl">
+  <h2 id="ppl-h"><span class="tag" style="text-transform:none;letter-spacing:0">{no && <b>{no}</b>}People and references</span>The people you would deal with.</h2>
+  <p class="lede">Each project would have these four roles. Names, photographs, qualifications and registrations will be added once the business provides them.{testimonials.length === 0 && ' Client references will follow the same rule.'}</p>
+  <ul class="roles">{team.map((p) => <li><h3>{p.name ?? p.role}</h3>{p.name && <p><b>{p.role}</b></p>}<p>{p.does}</p>{p.bio && <p>{p.bio}</p>}{p.qualifications ? <p>{p.qualifications}</p> : <p class="blank">Name and profile to be added</p>}</li>)}</ul>
+  {testimonials.map((t) => <blockquote style="grid-column:1/9;margin-top:56px"><p class="lede">{t.quote}</p><footer>{t.name}, {t.project}</footer></blockquote>)}
+</div></section>

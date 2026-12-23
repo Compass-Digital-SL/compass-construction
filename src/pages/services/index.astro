@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Pic from '../../components/Pic.astro';
+import Closing from '../../components/Closing.astro';
+import { askFirst, services } from '../../data/services';
+const crumbs: [string, string][] = [['Services', '/services/']];
+---
+<Base title="Construction services" description="Residential, commercial and industrial construction, civil works, renovation and construction project management for clients in Sri Lanka." crumbs={crumbs} share="shed-main">
+  <PageHead title="What we build, and where we stop" lede="Six services. Each page says what is included, what a client gains, and which parts belong to someone else." crumbs={crumbs} />
+  <section class="sec" aria-labelledby="list"><h2 class="sr" id="list">All services</h2><div class="wrap grid all" style="margin-top:0">
+    {services.map((s) => <a class="job half" href={`/services/${s.slug}/`}><Pic name={s.model} sizes="(max-width: 760px) 100vw, 50vw" class="wipe" /><h3>{s.name}</h3><p>{s.line}</p></a>)}
+  </div></section>
+  <section class="sec stone" id="ask"><div class="wrap grid two"><div class="a"><h2>Ask us first</h2></div><div class="b"><p class="lede">These are often requested alongside construction. The site does not offer them until the business confirms that it does.</p><ul class="ticks">{askFirst.map((a) => <li>{a}</li>)}</ul><p><a class="more" href="/contact/#enquiry"><span>Ask about one of these</span></a></p></div></div></section>
+  <Closing />
+</Base>

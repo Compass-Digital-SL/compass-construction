@@ -1,0 +1,52 @@
+---
+import { getImage } from 'astro:assets';
+import '../styles/global.css';
+import font from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import type { ImageName } from '../data/images';
+import { alt, image } from '../lib/images';
+import { site } from '../data/site';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+interface Props { title: string; description: string; share?: ImageName; noindex?: boolean; crumbs?: [string, string][]; ld?: object }
+const { title, description, share = 'office-main', noindex, crumbs, ld } = Astro.props;
+const full = Astro.url.pathname === '/' ? title : `${title} | ${site.name}`;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL((await getImage({ src: image(share), width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 78 })).src, Astro.site).href;
+const data = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url + '/', description: site.description, inLanguage: 'en' },
+  ...(crumbs ? [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ...crumbs].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: site.url + item })) }] : []),
+  ...(ld ? [ld] : []),
+];
+---
+<!doctype html>
+<html lang="en-LK">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#202428" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={alt(share)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer />
+    <script>import '../scripts/site';</script>
+  </body>
+</html>

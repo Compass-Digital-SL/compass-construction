@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Pic from '../components/Pic.astro';
+import Values from '../components/Values.astro';
+import People from '../components/People.astro';
+import Closing from '../components/Closing.astro';
+import { site } from '../data/site';
+const crumbs: [string, string][] = [['About Us', '/about/']];
+---
+<Base title="About the company" description="Who Compass Construction is for, what it takes on and how it works with owners, developers, architects and engineers in Sri Lanka." crumbs={crumbs} share="hero-frame">
+  <PageHead title="A builder that reads the drawings twice" lede="Compass Construction brings planning, engineering coordination and site work into one team, so fewer things fall between them." crumbs={crumbs} />
+  <section class="sec"><div class="wrap grid two">
+    <div class="a"><h2>What the company is</h2></div>
+    <div class="b">
+      <p class="lede">A construction and engineering company concept for Sri Lanka, covering homes, commercial and industrial buildings, civil works and renovation.</p>
+      <p>We work to drawings prepared by a project’s architects and engineers. Our part is to turn those drawings into a sequence that can be built: what happens first, what has to be ordered now, what must be inspected before it disappears.</p>
+      <p>Clients are usually building for a reason that has a date attached. A family is moving, a business is opening, a store is running out of room. We treat that reason as part of the specification.</p>
+      <p class="note">This is a portfolio showcase by Compass Digital. Founding dates, registrations, certifications and project history are left out because none have been supplied.</p>
+      {site.profile && <a class="btn" href={site.profile} download>Download the company profile</a>}
+    </div>
+  </div></section>
+  <section class="sec stone" style="padding-top:var(--sec)"><div class="wrap grid svc-top">
+    <Pic name="plans" sizes="(max-width: 860px) 100vw, 58vw" class="wipe" />
+    <div class="txt"><h2>Who we work with</h2><ul class="ticks"><li><b>Property owners</b> building or improving a home or premises</li><li><b>Developers</b> who need floors released in an agreed order</li><li><b>Organisations</b> planning workplaces, stores and access</li><li><b>Architects and engineers</b> who want their drawings followed, and questioned early</li></ul></div>
+  </div></section>
+  <Values />
+  <People />
+  <Closing />
+</Base>

@@ -1,0 +1,9 @@
+---
+import { faqs } from '../data/faqs';
+interface Props { no?: string }
+const { no } = Astro.props;
+---
+<section class="sec" id="questions" aria-labelledby="faq-h"><div class="wrap grid faq">
+  <h2 id="faq-h"><span class="tag" style="text-transform:none;letter-spacing:0">{no && <b>{no}</b>}Questions</span>Before you call the builder.</h2>
+  <div class="qa">{faqs.map(([q, a]) => <details name="faq"><summary>{q}</summary><p>{a}</p></details>)}</div>
+</div></section>

@@ -1,0 +1,13 @@
+---
+import { delivery, stages } from '../data/approach';
+interface Props { no?: string }
+const { no } = Astro.props;
+const rows = delivery.map((d) => ({ ...d, cells: stages.map((s, i) => ({ stage: s.name, on: d.from <= i + 1 && d.to >= i + 1, first: i + 1 === d.from })) }));
+---
+<section class="sec stone" id="delivery" aria-labelledby="del-h"><div class="wrap grid">
+  <div class="del-head"><p class="tag">{no && <b>{no}</b>}Project management and delivery</p><h2 id="del-h">Six lines of work, kept moving together.</h2><p class="lede" style="margin-top:22px">Building is the visible part. This chart shows when each kind of coordination is active across the six stages. It is a guide to how we work, not a programme for a particular project.</p></div>
+  <table class="chart"><caption class="sr">When each coordination activity runs, from stage 1 to stage 6</caption>
+    <thead><tr><th scope="col">Activity</th>{stages.map((s) => <th scope="col">{s.name}</th>)}</tr></thead>
+    <tbody>{rows.map((d) => <tr><th scope="row">{d.name}<span>{d.text}</span></th>{d.cells.map((c) => <td class:list={{ on: c.on, first: c.first }}><i></i><span class="sr">{c.on ? `Active in ${c.stage}` : 'Not active'}</span></td>)}</tr>)}</tbody>
+  </table>
+</div></section>

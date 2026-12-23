@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Field from '../components/Field.astro';
+import Conditional from '../components/Conditional.astro';
+import FormDone from '../components/FormDone.astro';
+import { budgets, needs, projectTypes, propertyTypes, timelines } from '../data/form';
+const crumbs: [string, string][] = [['Request a Quotation', '/quotation/']];
+---
+<Base title="Request a construction quotation" description="Prepare a construction quotation request in four steps: project and scope, site and size, drawings and budget, and contact details." crumbs={crumbs} share="stage-3">
+  <PageHead title="Request a quotation" lede="Four short steps that gather what an estimator needs to begin. No prices are calculated here." crumbs={crumbs} />
+  <section class="sec"><div class="wrap grid">
+    <div class="form-side"><h2 style="font-size:clamp(1.75rem,3vw,3rem)">Useful to have ready</h2><ul class="ticks" style="margin:24px 0 32px"><li>The town or district of the site</li><li>A rough size for the land or building</li><li>Drawings, sketches or photographs</li><li>A budget range and a timeline</li></ul><p class="note">A real quotation follows a site visit and a review of drawings. Until then any figure would be a guess, so this page does not offer one.</p></div>
+    <div class="form-main">
+      <div data-ask>
+        <div class="demo"><b>This request is a demonstration.</b>It checks your answers and gives you a summary to keep. Nothing is sent, stored or uploaded.</div>
+        <noscript><p class="demo">This form needs JavaScript to check your answers and prepare the summary.</p></noscript>
+        <ol class="prog"><li class="on">Project</li><li>Site</li><li>Documents</li><li>Contact</li></ol>
+        <p class="note" role="status" data-live></p>
+        <form data-form="Quotation request" data-stepped novalidate>
+          <fieldset data-step><legend>Project and scope</legend><div class="fgrid">
+            <Field name="type" label="Project category" kind="select" required options={projectTypes} full />
+            <Conditional />
+            <Field name="needs" label="Scope of work" kind="checks" required options={needs} full hint="Choose all that apply." />
+            <Field name="about" label="Describe the work" kind="textarea" required full min={20} hint="What should be built or changed, and to what level of finish?" />
+          </div></fieldset>
+          <fieldset data-step><legend>Site and size</legend><div class="fgrid">
+            <Field name="location" label="Location" required hint="Town or district is enough." /><Field name="property" label="Property type" kind="select" required options={propertyTypes} />
+            <Field name="area" label="Approximate area" kind="number" required hint="The floor area, or the land area for civil works." /><Field name="unit" label="Unit" kind="select" required options={['Square feet', 'Square metres', 'Perches', 'Acres']} />
+          </div></fieldset>
+          <fieldset data-step><legend>Documents, budget and timeline</legend><div class="fgrid">
+            <Field name="files" label="Available drawings or documents" kind="file" full hint="PDF, DWG, DXF, JPG or PNG. Up to 5 files, 10 MB each. Files stay on your device. Only their names are added to your summary." />
+            <Field name="budget" label="Expected budget" kind="select" options={budgets} /><Field name="timeline" label="Timeline" kind="select" required options={timelines} />
+          </div></fieldset>
+          <fieldset data-step><legend>Contact details</legend><div class="fgrid">
+            <Field name="name" label="Full name" required auto="name" /><Field name="company" label="Company name" auto="organization" />
+            <Field name="email" label="Email" kind="email" required auto="email" /><Field name="phone" label="Phone number" kind="tel" required auto="tel" hint="Include the country code if you are abroad." />
+          </div></fieldset>
+          <div class="actions"><button class="btn line" type="button" data-back hidden>Back</button><button class="btn" type="button" data-next-step disabled>Continue</button><button class="btn" type="submit" data-send disabled>Prepare my request</button></div>
+        </form>
+      </div>
+      <FormDone />
+    </div>
+  </div></section>
+  <script>import '../scripts/form';</script>
+</Base>

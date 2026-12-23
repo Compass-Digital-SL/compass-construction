@@ -1,0 +1,14 @@
+---
+// Extra questions for each project type. Hidden and left out of the summary unless they apply.
+import Field from './Field.astro';
+---
+<Field name="houseType" label="Type of home" kind="select" when="type=residential" options={['Single house', 'Pair or row of houses', 'Apartments', 'Villa', 'Not sure yet']} />
+<Field name="floors" label="Number of floors" kind="number" when="type=residential" />
+<Field name="buildingType" label="Building type" kind="select" when="type=commercial" options={['Office', 'Shop or showroom', 'Mixed use', 'Hospitality', 'Other']} />
+<Field name="use" label="Intended use" when="type=commercial" hint="Who will use it, and roughly how many people." />
+<Field name="facility" label="Facility type" kind="select" when="type=industrial" options={['Warehouse', 'Factory', 'Workshop', 'Cold store', 'Other']} />
+<Field name="clear" label="Clear height needed, in metres" kind="number" when="type=industrial" />
+<Field name="works" label="Main type of work" kind="select" when="type=civil-works" options={['Access road', 'Drainage', 'Retaining wall', 'Site development', 'Other']} />
+<Field name="ground" label="What the site is like" when="type=civil-works" hint="For example steep, low-lying or close to water." />
+<Field name="condition" label="Condition of the building" kind="select" when="type=renovation" options={['Sound, needs updating', 'Some visible damage', 'Structural concerns', 'Unoccupied for some time', 'Not sure yet']} />
+<Field name="changes" label="Proposed changes" kind="textarea" when="type=renovation" full hint="What should be kept, removed or added." />

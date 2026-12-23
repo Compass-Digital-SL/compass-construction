@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Pic from '../../components/Pic.astro';
+import Job from '../../components/Job.astro';
+import Closing from '../../components/Closing.astro';
+import { services, type Service } from '../../data/services';
+import { project } from '../../data/projects';
+import { caption } from '../../lib/images';
+export const getStaticPaths = () => services.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+const { s } = Astro.props as { s: Service };
+const crumbs: [string, string][] = [['Services', '/services/'], [s.short, `/services/${s.slug}/`]], related = s.projects.map(project);
+const more = services.filter((x) => x.slug !== s.slug);
+---
+<Base title={s.title} description={s.description} crumbs={crumbs} share={s.model}>
+  <PageHead title={s.name} lede={s.line} crumbs={crumbs} />
+  <section class="sec"><div class="wrap grid svc-top">
+    <figure style="display:contents"><Pic name={s.photo} sizes="(max-width: 860px) 100vw, 58vw" eager /></figure>
+    <div class="txt"><p class="lede">{s.intro}</p><a class="btn go" href={`/quotation/?service=${s.slug}`}>Request a Quotation</a><p class="note">{caption(s.photo)}, not a Compass Construction site.</p></div>
+  </div></section>
+  <section class="sec stone"><div class="wrap grid two"><div class="a"><h2>What it covers</h2></div><div class="b"><ul class="pairs one">{s.capabilities.map(([k, v]) => <li><h3>{k}</h3><p class="soft">{v}</p></li>)}</ul></div></div></section>
+  <section class="sec"><div class="wrap grid two"><div class="a"><h2>What you gain</h2></div><div class="b"><ul class="ticks">{s.benefits.map((b) => <li>{b}</li>)}</ul><p><b>Where we stop.</b> {s.boundary}</p></div></div></section>
+  <section class="sec dark"><div class="wrap"><h2>{related.length > 1 ? 'Related concepts' : 'Related concept'}</h2><p class="lede" style="margin-top:18px">Illustrative models, not completed projects.</p>
+    <div class="grid all">{related.map((p) => <div class={related.length === 1 ? 'solo' : 'half'}><Job p={p} sizes={related.length === 1 ? '100vw' : '(max-width: 760px) 100vw, 50vw'} /></div>)}</div></div></section>
+  <section class="sec"><div class="wrap grid two"><div class="a"><h2>Other services</h2></div><ul class="b ticks">{more.map((x) => <li><a href={`/services/${x.slug}/`}>{x.name}</a></li>)}</ul></div></section>
+  <Closing />
+</Base>

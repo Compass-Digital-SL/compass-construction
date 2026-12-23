@@ -1,0 +1,20 @@
+---
+import { nav, site } from '../data/site';
+import Mark from './Mark.astro';
+const here = Astro.url.pathname, on = (h: string) => (h === '/' ? here === '/' : here.startsWith(h)) ? (here === h ? 'page' as const : 'true' as const) : undefined;
+---
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label={`${site.name}, home`}><Mark /><span>Compass<small>Construction</small></span></a>
+    <nav class="links" aria-label="Main">{nav.map(([label, href]) => <a href={href} aria-current={on(href)}>{label}</a>)}</nav>
+    <a class="btn" href="/quotation/">Request a Quotation</a>
+    <button class="burger" type="button" aria-haspopup="dialog" aria-label="Open menu" data-open-menu><i></i></button>
+  </div>
+</header>
+<dialog class="drawer" aria-label="Menu" data-menu>
+  <div>
+    <button class="shut" type="button" data-shut>Close</button>
+    <nav aria-label="Mobile">{nav.map(([label, href]) => <a href={href} aria-current={on(href)}>{label}</a>)}</nav>
+    <a class="btn go" href="/quotation/">Request a Quotation</a>
+  </div>
+</dialog>
