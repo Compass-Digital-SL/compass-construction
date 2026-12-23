@@ -16,7 +16,7 @@ const lines = (['wide', 'tall'] as const).map((k) => { const g = grid[k], u = g.
   <div class="views">
     {views.map((v, i) => <picture class:list={{ on: i === first }} hidden={i !== first}>
       <source media="(max-width: 760px)" srcset={v.tall.srcSet.attribute} sizes="100vw" width="1000" height="1400" />
-      <img src={v.wide.src} srcset={v.wide.srcSet.attribute} sizes="(min-aspect-ratio: 16/9) 100vw, 178vh" width="2200" height="1240" alt={i === first ? alt('hero-frame') : ''} loading={i === first ? 'eager' : 'lazy'} fetchpriority={i === first ? 'high' : 'auto'} decoding="async" />
+      <img src={v.wide.src} srcset={v.wide.srcSet.attribute} sizes="(max-width: 900px) 100vw, (max-aspect-ratio: 6/5) 100vw, (min-aspect-ratio: 16/9) 100vw, 178vh" width="2200" height="1240" alt={i === first ? alt('hero-frame') : ''} loading={i === first ? 'eager' : 'lazy'} fetchpriority={i === first ? 'high' : 'auto'} decoding="async" />
     </picture>)}
   </div>
   {lines.map(({ k, g, u, top, px, py }) => <svg class:list={['lines', k]} viewBox={`0 0 ${g.w} ${g.h}`} preserveAspectRatio={k === 'wide' ? 'xMaxYMid slice' : 'xMidYMin slice'} aria-hidden="true">

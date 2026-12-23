@@ -1,12 +1,13 @@
 // npm test (after npm run build). Serves dist with the headers from vercel.json, then checks
 // the HTML, links, layout, accessibility and every interactive part in Chrome.
-// Parts run on their own too: node tests/run.mjs html | rules | layout [width] | axe [width] | use
+// Parts run on their own too: node tests/run.mjs html | rules | layout [width] | axe [width] | use [words]
+// `use hero` runs only the interaction checks whose name contains "hero". DIST=folder tests another build.
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
-const root = 'dist', site = 'https://compass-construction-phi.vercel.app', fails = []; let passed = 0;
+const root = process.env.DIST ?? 'dist', site = 'https://compass-construction-phi.vercel.app', fails = []; let passed = 0;
 const ok = (c, msg) => { if (c) passed++; else { fails.push(msg); console.log('FAIL', msg); } };
 const part = process.argv[2], only = Number(process.argv[3]) || 0, want = (p) => !part || part === p;
 
@@ -72,7 +73,10 @@ if (want('rules')) {
 
 /* ---- browser ---- */
 const browser = !part || ['layout', 'axe', 'use'].includes(part) ? await chromium.launch({ channel: 'chrome' }) : null;
-const pool = async (jobs, n = 4) => { const q = [...jobs]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) await q.shift()(); })); };
+// A check that throws or gets stuck is reported by name as a failure, and the others carry on.
+const named = (job) => String(job).match(/\/\/ (.*)/)?.[1] ?? job.page ?? 'check';
+const run = async (job, ms = 120000) => { let t; try { await Promise.race([job(), new Promise((_, no) => { t = setTimeout(() => no(new Error(`no answer after ${ms / 1000}s`)), ms); })]); } catch (e) { ok(false, `${named(job)}: ${e.message.split('\n')[0]}`); } finally { clearTimeout(t); } };
+const pool = async (jobs, n = 4) => { const q = [...jobs]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) await run(q.shift()); })); };
 const open = async (w, h, path, opts = {}) => {
   const c = await browser.newContext({ viewport: { width: w, height: h }, ...opts }), p = await c.newPage(); p.errs = [];
   p.on('console', (m) => m.type() === 'error' && !path.includes('nowhere') && p.errs.push(m.text())); p.on('pageerror', (e) => p.errs.push(String(e)));
@@ -80,7 +84,7 @@ const open = async (w, h, path, opts = {}) => {
   await p.goto(base + path, { waitUntil: 'load' }); return p;
 };
 
-if (want('layout')) await pool([[360, 740], [768, 1024], [1100, 800], [1440, 900], [1920, 1080]].filter(([w]) => !only || w === only).flatMap(([w, h]) => pages.map((path) => async () => {
+if (want('layout')) await pool([[360, 740], [768, 1024], [1100, 800], [1440, 900], [1920, 1080]].filter(([w]) => !only || w === only).flatMap(([w, h]) => pages.map((path) => Object.assign(async () => {
   const p = await open(w, h, path, { reducedMotion: 'reduce' });
   const r = await p.evaluate(async (phone) => {
     const imgs = [...document.images].filter((i) => i.offsetWidth); imgs.forEach((i) => { i.loading = 'eager'; });
@@ -93,21 +97,21 @@ if (want('layout')) await pool([[360, 740], [768, 1024], [1100, 800], [1440, 900
   ok(r.over <= 0, `${path} @${w} overflows by ${r.over}px`); ok(!r.out.length, `${path} @${w} off screen: ${r.out.slice(0, 3)}`);
   ok(!r.broken, `${path} @${w} ${r.broken} broken images`); ok(!p.errs.length, `${path} @${w} console: ${p.errs.slice(0, 2)}`); ok(!r.small.length, `${path} @${w} small touch targets: ${r.small.slice(0, 3)}`);
   await p.context().close();
-})));
+}, { page: `${path} @${w}` }))));
 
 if (want('axe')) {
   const axe = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
-  await pool([1440, 390].filter((w) => !only || w === only).flatMap((w) => [...pages, '/nowhere/'].map((path) => async () => {
+  await pool([1440, 390].filter((w) => !only || w === only).flatMap((w) => [...pages, '/nowhere/'].map((path) => Object.assign(async () => {
     const p = await open(w, 860, path, { reducedMotion: 'reduce', bypassCSP: true });
     await p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.removeAttribute('name'); d.open = true; }));
     await p.evaluate(axe);
     const v = await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length}) ${x.nodes[0].target} ${x.nodes[0].any[0]?.message?.slice(0, 120) ?? ''}`));
     ok(!v.length, `${path} @${w} axe: ${v.join(' | ')}`); await p.context().close();
-  })));
+  }, { page: `${path} @${w}` }))));
 }
 
 const fill = async (p, o) => { for (const [k, v] of Object.entries(o)) { const e = p.locator(`#${k}`); if (await e.evaluate((x) => x.tagName) === 'SELECT') await e.selectOption(v); else await e.fill(v); } };
-if (want('use')) await pool([
+if (want('use')) { const checks = [
   async () => { // mobile menu
     const p = await open(390, 844, '/'), d = p.locator('[data-menu]'), b = p.locator('[data-open-menu]');
     await b.click(); ok(await d.isVisible(), 'menu opens'); await p.keyboard.press('Escape'); await d.waitFor({ state: 'hidden' });
@@ -124,10 +128,13 @@ if (want('use')) await pool([
   },
   async () => { // hero views, and setting-out lines that match the picture
     const p = await open(1440, 900, '/'); for (const [n, i] of [['Finish', 2], ['Ground', 0], ['Frame', 1]]) { await p.locator('.switch').getByRole('button', { name: n }).click(); await p.waitForFunction((k) => document.querySelectorAll('.views picture')[k].classList.contains('on'), i); ok(await p.locator('.switch [aria-pressed=true]').count() === 1, `hero shows ${n}`); }
-    for (const [w, h] of [[1100, 800], [1440, 900], [1920, 1080], [2560, 1200], [390, 844], [700, 900]]) {
+    for (const [w, h] of [[901, 700], [1024, 768], [1100, 800], [1195, 908], [1280, 1024], [1366, 768], [1440, 900], [1920, 1080], [2560, 1200], [3440, 1440], [360, 740], [390, 844], [700, 900], [768, 1024], [900, 640], [1000, 1300]]) {
       await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(150);
       const g = await p.evaluate(() => { const r = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; }, cs = [...document.querySelectorAll('.lines circle')].map(r).filter((c) => c.r > c.l && c.r > 0 && c.l < innerWidth), hits = (a, c) => a.l < c.r && a.r > c.l && a.t < c.b && a.b > c.t, range = document.createRange(); range.selectNodeContents(document.querySelector('h1')); const h1 = [...range.getClientRects()].map((b) => ({ l: b.left, r: b.right, t: b.top, b: b.bottom })); return { n: cs.length, hit: cs.filter((c) => h1.some((x) => hits(x, c)) || hits(r(document.querySelector('.top')), c)).length, cut: document.querySelector('.hero-foot').getBoundingClientRect().bottom - document.querySelector('.hero').getBoundingClientRect().bottom }; });
       ok(g.n >= 4 && !g.hit && g.cut <= 0, `hero @${w}x${h}: ${JSON.stringify(g)}`);
+      // the building fills the picture from 48.3% across, and down to 67% (tall) or 81% (wide): text must sit beside or below it
+      const clear = await p.evaluate(() => { const v = document.querySelector('.views').getBoundingClientRect(), tall = v.height > v.width, x = v.left + v.width * (tall ? 0.08 : 0.483), y = v.top + v.height * (tall ? 0.67 : 0.81), text = (s) => { const r = document.createRange(); r.selectNodeContents(document.querySelector(s)); return [...r.getClientRects()]; }; return [...text('.hero h1'), ...text('.hero .lede'), ...[...document.querySelectorAll('.hero .btns a')].map((e) => e.getBoundingClientRect())].filter((b) => b.width && b.right > x + 2 && b.top < y).map((b) => `${Math.round(b.right - x)}px`); });
+      ok(!clear.length, `hero @${w}x${h}: text runs over the building by ${clear}`);
     }
     await p.context().close();
   },
@@ -170,7 +177,8 @@ if (want('use')) await pool([
   async () => { // reduced motion
     const p = await open(1440, 900, '/', { reducedMotion: 'reduce' }); const n = await p.evaluate(() => document.getAnimations().filter((a) => (a.effect?.getComputedTiming().duration ?? 0) > 50 || a.timeline?.constructor.name === 'ViewTimeline').length); ok(n === 0, `reduced motion leaves ${n} animations`); await p.context().close();
   },
-  async () => { const c = await browser.newContext(), p = await c.newPage(), r = await p.goto(`${base}/nowhere/`); ok(r.status() === 404 && (await p.locator('h1').textContent()).includes('Nothing has been built'), '404 page'); await c.close(); },
-]);
+  async () => { // missing page
+    const c = await browser.newContext(), p = await c.newPage(), r = await p.goto(`${base}/nowhere/`); ok(r.status() === 404 && (await p.locator('h1').textContent()).includes('Nothing has been built'), '404 page'); await c.close(); },
+], words = (process.argv[3] ?? '').toLowerCase(), picked = checks.filter((c) => named(c).toLowerCase().includes(words)); ok(picked.length, `no interaction check is called "${words}"`); await pool(picked); }
 await browser?.close(); server.close();
-console.log(`${part ?? 'all'}${only ? ` ${only}` : ''}: ${passed} checks passed, ${fails.length} failed`); process.exit(fails.length ? 1 : 0);
+console.log(`${[part ?? 'all', process.argv[3]].filter(Boolean).join(' ')}: ${passed} checks passed, ${fails.length} failed`); process.exit(fails.length ? 1 : 0);

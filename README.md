@@ -25,7 +25,7 @@ npm run lint
 npm test          # everything
 ```
 
-`npm test` can be split and run in parallel: `node tests/run.mjs html`, `rules`, `use`, `layout 360` (also 768, 1100, 1440, 1920), `axe 1440`, `axe 390`. `node tests/live.mjs` checks the published site.
+`npm test` can be split and run in parallel: `node tests/run.mjs html`, `rules`, `use`, `layout 360` (also 768, 1100, 1440, 1920), `axe 1440`, `axe 390`. `use hero` runs only the interaction checks with "hero" in their name. `node tests/live.mjs` checks the published site.
 
 ## Edit the content
 
@@ -67,4 +67,6 @@ Photographs are CC0 stock. See [CREDITS.md](CREDITS.md). The design is described
 
 ## Deployment
 
-Vercel builds and publishes every push to `main`. No environment variables are needed. Security headers are set in `vercel.json`. If the address changes, update `site.url`, `astro.config.mjs`, `public/robots.txt`, and the address at the top of both test files.
+Live at <https://compass-construction-phi.vercel.app>. The shorter `compass-construction.vercel.app` belongs to an unrelated company, so do not link to it.
+
+Vercel builds and publishes every push to `main`. No environment variables are needed. Security headers are set in `vercel.json`. If the address changes, for example when a custom domain is added, update `site.url`, `astro.config.mjs`, `public/robots.txt`, and the address at the top of both test files.
