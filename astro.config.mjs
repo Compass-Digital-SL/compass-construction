@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://compass-construction.vercel.app',
+  site: 'https://compass-construction-phi.vercel.app',
   trailingSlash: 'always',
   integrations: [sitemap()],
   devToolbar: { enabled: false },

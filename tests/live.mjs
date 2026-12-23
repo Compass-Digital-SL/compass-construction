@@ -1,6 +1,6 @@
 // node tests/live.mjs [address]: checks the published site. Pages, headers, 404, images, console and the main interactions.
 import { chromium } from 'playwright-core';
-const base = process.argv[2] ?? 'https://compass-construction.vercel.app', fails = []; let passed = 0;
+const base = process.argv[2] ?? 'https://compass-construction-phi.vercel.app', fails = []; let passed = 0;
 const ok = (c, m) => { if (c) passed++; else { fails.push(m); console.log('FAIL', m); } };
 const text = async (u) => (await fetch(u)).text(), urls = [...(await text(`${base}/sitemap-0.xml`)).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
 ok(urls.length === 21 && urls.every((u) => u.startsWith(`${base}/`)), `sitemap has ${urls.length} pages on this address`);

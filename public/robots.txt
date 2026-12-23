@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://compass-construction.vercel.app/sitemap-index.xml
+Sitemap: https://compass-construction-phi.vercel.app/sitemap-index.xml

@@ -1,7 +1,7 @@
 // Business details. Anything set to null shows on the site as "To be added".
 export const site = {
   name: 'Compass Construction',
-  url: 'https://compass-construction.vercel.app',
+  url: 'https://compass-construction-phi.vercel.app',
   tagline: 'Built on precision, engineered to last',
   description: 'Compass Construction is a construction and engineering company concept for Sri Lanka: homes, commercial and industrial buildings, civil works and renovation.',
   region: 'Sri Lanka',

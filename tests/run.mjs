@@ -6,7 +6,7 @@ import { createServer } from 'node:http';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
-const root = 'dist', site = 'https://compass-construction.vercel.app', fails = []; let passed = 0;
+const root = 'dist', site = 'https://compass-construction-phi.vercel.app', fails = []; let passed = 0;
 const ok = (c, msg) => { if (c) passed++; else { fails.push(msg); console.log('FAIL', msg); } };
 const part = process.argv[2], only = Number(process.argv[3]) || 0, want = (p) => !part || part === p;
 
