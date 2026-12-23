@@ -34,8 +34,13 @@ const validate = (scope: ParentNode) => {
   if (bad.length) controls(bad[0])[0].focus();
   return !bad.length;
 };
-form.addEventListener('focusout', (e) => { const f = (e.target as HTMLElement).closest<HTMLElement>('.field'), c = e.target as Control; if (f && f.dataset.kind !== 'checks' && (c.value || c.hasAttribute('aria-invalid'))) check(f); });
-form.addEventListener('change', (e) => { update(); const f = (e.target as HTMLElement).closest<HTMLElement>('.field'); if (f?.querySelector('[aria-invalid]')) check(f); });
+/* Checking a field can add or remove a line and move the page. If that happens while a button is being pressed, the click is lost, so wait for the release. */
+let pressed = false;
+addEventListener('pointerdown', () => { pressed = true; }, true);
+['pointerup', 'pointercancel'].forEach((ev) => addEventListener(ev, () => { pressed = false; }, true));
+const settle = (fn: () => void) => { if (pressed) addEventListener('pointerup', () => setTimeout(fn), { once: true }); else setTimeout(fn); };
+form.addEventListener('focusout', (e) => { const f = (e.target as HTMLElement).closest<HTMLElement>('.field'), c = e.target as Control; if (f && f.dataset.kind !== 'checks' && (c.value || c.hasAttribute('aria-invalid'))) settle(() => check(f)); });
+form.addEventListener('change', (e) => { update(); const f = (e.target as HTMLElement).closest<HTMLElement>('.field'); if (f?.querySelector('[aria-invalid]')) settle(() => check(f)); });
 
 /* steps */
 const back = document.querySelector<HTMLButtonElement>('[data-back]'), next = document.querySelector<HTMLButtonElement>('[data-next-step]'), send = document.querySelector<HTMLButtonElement>('[data-send]')!;
